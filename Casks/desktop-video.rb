@@ -7,7 +7,7 @@ cask "desktop-video" do
   desc "Dynamic wallpapers from videos, images, GIFs and web pages"
   homepage "https://github.com/TzJ2006/desktop-video-wallpaper-for-mac"
 
-  depends_on macos: ">= :sonoma"
+  depends_on macos: :sonoma
 
   app "Desktop Video.app"
 end
