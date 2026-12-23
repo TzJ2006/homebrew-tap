@@ -18,6 +18,12 @@ brew upgrade --cask desktop-video
 brew uninstall --cask desktop-video
 ```
 
+### Publishing Desktop Video
+
+[Update Desktop Video](https://github.com/TzJ2006/homebrew-tap/actions/workflows/desktop-video.yml) checks the latest stable GitHub release hourly at minute 23 UTC. You can also choose **Run workflow** on main after publishing. Use tags such as `V6.1` or `V6.1.2` and upload `DesktopVideoV6-1.dmg` or `DesktopVideoV6-1-2.dmg` before publishing. The job compares the downloaded SHA-256 with GitHub’s asset digest and commits only the cask version and hash. It skips older versions and requires manual review if an existing version’s digest changes.
+
+GitHub may disable scheduled workflows after 60 days of repository inactivity. Re-enable the workflow in Actions if needed.
+
 ## Amber
 
 [Amber](https://github.com/TzJ2006/EyeCareAmber) schedules display warmth and dimming on macOS 15+ for Apple Silicon and Intel.
