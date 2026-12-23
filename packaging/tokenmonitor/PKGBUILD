@@ -1,0 +1,19 @@
+# Maintainer: TzJ2006
+pkgname=tokenmonitor-bin
+pkgver=0.25.0
+pkgrel=1
+pkgdesc="Tray app that tracks AI coding token usage, cost and rate limits"
+arch=('x86_64')
+url="https://github.com/Michael-OvO/TokenMonitor"
+license=('GPL-3.0-only')
+depends=('gtk3' 'libayatana-appindicator' 'webkit2gtk-4.1')
+provides=('tokenmonitor')
+# Another project ships the same /usr/bin/token-monitor.
+conflicts=('tokenmonitor' 'token-monitor')
+options=('!strip' '!debug')
+source=("$url/releases/download/v$pkgver/TokenMonitor_${pkgver}_amd64.deb")
+sha256sums=('0fda2dffd4b3938810f45c453e98b1da515c41c214b62381ec62ec5dabd0fc0c')
+
+package() {
+  bsdtar -xf data.tar.* -C "$pkgdir"
+}

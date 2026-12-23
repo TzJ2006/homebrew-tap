@@ -1,0 +1,96 @@
+name: Update TokenMonitor
+on:
+  schedule:
+    - cron: '41 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/tokenmonitor.yml
+      - packaging/tokenmonitor/**
+      - scripts/update_tokenmonitor.py
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency: tokenmonitor-${{ github.ref }}
+
+jobs:
+  update:
+    if: github.repository == 'TzJ2006/homebrew-tap'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # Pages deployments must run in this environment; pull requests use none.
+    environment: ${{ github.event_name != 'pull_request' && 'github-pages' || '' }}
+    env:
+      # Pull requests build and test everything but publish nothing.
+      PUBLISH: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+      HAS_GPG: ${{ secrets.LINUX_REPO_GPG_KEY != '' }}
+      HAS_AUR: ${{ secrets.AUR_SSH_KEY != '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check latest stable release
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/update_tokenmonitor.py
+          # A manual run always rebuilds, e.g. after adding a secret.
+          if [ "$GITHUB_EVENT_NAME" != schedule ] || ! git diff --quiet; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build apt and dnf repositories
+        if: steps.check.outputs.build
+        env:
+          GPG_KEY: ${{ env.PUBLISH == 'true' && secrets.LINUX_REPO_GPG_KEY || '' }}
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy apt-utils createrepo-c rpm
+          bash packaging/tokenmonitor/build.sh "$RUNNER_TEMP/site"
+
+      - name: Install from every repository in clean containers
+        if: steps.check.outputs.build
+        run: bash packaging/tokenmonitor/test.sh "$RUNNER_TEMP/site" "$RUNNER_TEMP/aur"
+
+      # The version is committed last, so a failed publish is retried next hour.
+      - name: Upload apt and dnf repositories
+        if: steps.check.outputs.build && env.PUBLISH == 'true' && env.HAS_GPG == 'true'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ${{ runner.temp }}/site
+
+      - name: Publish apt and dnf repositories
+        if: steps.check.outputs.build && env.PUBLISH == 'true' && env.HAS_GPG == 'true'
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+      - name: Publish to AUR
+        if: steps.check.outputs.build && env.PUBLISH == 'true' && env.HAS_AUR == 'true'
+        env:
+          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
+        run: |
+          key="$RUNNER_TEMP/aur_key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$AUR_SSH_KEY" > "$key")
+          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o UserKnownHostsFile=$PWD/packaging/tokenmonitor/aur_known_hosts"
+          git -c init.defaultBranch=master clone ssh://aur@aur.archlinux.org/tokenmonitor-bin.git "$RUNNER_TEMP/aur-repo"
+          cp "$RUNNER_TEMP/aur/PKGBUILD" "$RUNNER_TEMP/aur/.SRCINFO" "$RUNNER_TEMP/aur-repo/"
+          cd "$RUNNER_TEMP/aur-repo"
+          git add PKGBUILD .SRCINFO
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name TzJ2006
+          git config user.email TzJ2006@users.noreply.github.com
+          git commit -m "Update to $(sed -n 's/^pkgver=//p' PKGBUILD)"
+          git push origin HEAD:master
+
+      - name: Commit new version
+        if: env.PUBLISH == 'true'
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore: update TokenMonitor to $(sed -n 's/^pkgver=//p' packaging/tokenmonitor/PKGBUILD)" -- Casks/tokenmonitor.rb packaging/tokenmonitor/PKGBUILD
+          git pull --rebase origin main
+          git push origin HEAD:main
