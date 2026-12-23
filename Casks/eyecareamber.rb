@@ -7,7 +7,7 @@ cask "eyecareamber" do
   desc "Menu bar app for scheduled screen dimming and color temperature adjustment"
   homepage "https://github.com/TzJ2006/EyeCareAmber"
 
-  depends_on macos: ">= :sequoia"
+  depends_on macos: :sequoia
 
   app "Amber.app"
 
