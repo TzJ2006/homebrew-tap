@@ -73,12 +73,18 @@ sudo dnf install tokenmonitor
 
 ### Arch Linux (x86_64)
 
+Not on the AUR yet. Build the package from this repository:
+
 ```sh
-yay -S tokenmonitor-bin
+mkdir tokenmonitor-bin && cd tokenmonitor-bin
+curl -fsSLO https://raw.githubusercontent.com/TzJ2006/homebrew-tap/main/packaging/tokenmonitor/PKGBUILD
+makepkg -si
 ```
+
+Repeat these steps in a new directory to update.
 
 ### Publishing TokenMonitor
 
-[Update TokenMonitor](https://github.com/TzJ2006/homebrew-tap/actions/workflows/tokenmonitor.yml) checks the latest stable release hourly at minute 41 UTC. For a new version it repackages the release `.deb`, installs it in clean Ubuntu, Debian, Fedora and Arch containers, then publishes the apt and dnf repositories to GitHub Pages, pushes to the AUR, and commits the new version. A failed run is retried the next hour. Only the latest version is kept. Use **Run workflow** to rebuild everything. Pull requests build and test without publishing.
+[Update TokenMonitor](https://github.com/TzJ2006/homebrew-tap/actions/workflows/tokenmonitor.yml) checks the latest stable release hourly at minute 41 UTC. For a new version it repackages the release `.deb`, installs it in clean Ubuntu, Debian, Fedora and Arch containers, then publishes the apt and dnf repositories to GitHub Pages and commits the new version. A failed run is retried the next hour. Only the latest version is kept. Use **Run workflow** to rebuild everything. Pull requests build and test without publishing.
 
-One-time setup: set Pages to deploy from GitHub Actions, then run `scripts/setup_tokenmonitor_keys.sh <new key dir>` and add the printed public key to the AUR account. Without a secret, that channel is skipped.
+One-time setup: set Pages to deploy from GitHub Actions, then run `scripts/setup_tokenmonitor_keys.sh <new key dir>`. Without the signing key, apt and dnf are skipped. AUR publishing is commented out in the workflow until an AUR account is available.
