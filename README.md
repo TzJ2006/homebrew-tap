@@ -1,4 +1,4 @@
-# Homebrew tap for macOS
+# Homebrew tap and Linux packages
 
 ## Desktop Video
 
@@ -43,3 +43,42 @@ brew uninstall --cask eyecareamber
 ```
 
 To update the cask, verify the universal ZIP against the published checksum and change both `version` and `sha256` in [the cask](Casks/eyecareamber.rb).
+
+## TokenMonitor
+
+[TokenMonitor](https://github.com/Michael-OvO/TokenMonitor) is a tray app that tracks AI coding token usage, cost and rate limits. Packages here are unrelated to the similarly named `token-monitor`.
+
+### macOS 13+ (Apple Silicon)
+
+```sh
+brew install --cask tzj2006/tap/tokenmonitor
+```
+
+If Homebrew reports an untrusted tap, review the [cask](Casks/tokenmonitor.rb). If you trust it, run `brew trust --cask tzj2006/tap/tokenmonitor` and retry. The app has no Apple notarization, so macOS may report it as damaged. If you trust the release, run `xattr -cr /Applications/TokenMonitor.app` once.
+
+### Debian 13+ and Ubuntu 24.04+ (x86_64)
+
+```sh
+sudo curl -fsSLo /etc/apt/keyrings/tokenmonitor.asc https://tzj2006.github.io/homebrew-tap/tokenmonitor.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/tokenmonitor.sources https://tzj2006.github.io/homebrew-tap/tokenmonitor.sources
+sudo apt update && sudo apt install tokenmonitor
+```
+
+### Fedora (x86_64)
+
+```sh
+sudo curl -fsSLo /etc/yum.repos.d/tokenmonitor.repo https://tzj2006.github.io/homebrew-tap/tokenmonitor.repo
+sudo dnf install tokenmonitor
+```
+
+### Arch Linux (x86_64)
+
+```sh
+yay -S tokenmonitor-bin
+```
+
+### Publishing TokenMonitor
+
+[Update TokenMonitor](https://github.com/TzJ2006/homebrew-tap/actions/workflows/tokenmonitor.yml) checks the latest stable release hourly at minute 41 UTC. For a new version it repackages the release `.deb`, installs it in clean Ubuntu, Debian, Fedora and Arch containers, then publishes the apt and dnf repositories to GitHub Pages, pushes to the AUR, and commits the new version. A failed run is retried the next hour. Only the latest version is kept. Use **Run workflow** to rebuild everything. Pull requests build and test without publishing.
+
+One-time setup: set Pages to deploy from GitHub Actions, then run `scripts/setup_tokenmonitor_keys.sh <new key dir>` and add the printed public key to the AUR account. Without a secret, that channel is skipped.
