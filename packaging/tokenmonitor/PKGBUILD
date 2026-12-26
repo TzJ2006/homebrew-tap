@@ -1,6 +1,6 @@
 # Maintainer: TzJ2006
 pkgname=tokenmonitor-bin
-pkgver=0.25.0
+pkgver=0.26.0
 pkgrel=1
 pkgdesc="Tray app that tracks AI coding token usage, cost and rate limits"
 arch=('x86_64')
@@ -12,7 +12,7 @@ provides=('tokenmonitor')
 conflicts=('tokenmonitor' 'token-monitor')
 options=('!strip' '!debug')
 source=("$url/releases/download/v$pkgver/TokenMonitor_${pkgver}_amd64.deb")
-sha256sums=('0fda2dffd4b3938810f45c453e98b1da515c41c214b62381ec62ec5dabd0fc0c')
+sha256sums=('6bd00bbd2aa703093e798975484e28add926414cf82c7f062c9eecd0fd66f4de')
 
 package() {
   bsdtar -xf data.tar.* -C "$pkgdir"

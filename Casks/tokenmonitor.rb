@@ -1,6 +1,6 @@
 cask "tokenmonitor" do
-  version "0.25.0"
-  sha256 "217a3f6554747904fd188cd375da6c225c46aef8817098957582240fce3b255d"
+  version "0.26.0"
+  sha256 "3e0d4d41bd48e1f1f5b7cb4b72802053195942f88c17de9475c20f4544a33dc8"
 
   url "https://github.com/Michael-OvO/TokenMonitor/releases/download/v#{version}/TokenMonitor_#{version}_aarch64.dmg"
   name "TokenMonitor"
